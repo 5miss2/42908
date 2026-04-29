@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}结果查询 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-search"></i> 结果查询</h2>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-3">
+                <select class="form-select" name="search_type">
+                    <option value="sample_code" {% if search_params.search_type == 'sample_code' %}selected{% endif %}>样本条码</option>
+                    <option value="name" {% if search_params.search_type == 'name' %}selected{% endif %}>姓名</option>
+                    <option value="id_card" {% if search_params.search_type == 'id_card' %}selected{% endif %}>身份证号</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search_value" placeholder="请输入搜索内容" value="{{ search_params.search_value or '' }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" class="form-control" name="start_date" placeholder="开始日期" value="{{ search_params.start_date or '' }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" class="form-control" name="end_date" placeholder="结束日期" value="{{ search_params.end_date or '' }}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if results %}
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>样本条码</th>
+                        <th>姓名</th>
+                        <th>身份证号</th>
+                        <th>检测结果</th>
+                        <th>检测时间</th>
+                        <th>检测实验室</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test_result in results %}
+                    <tr>
+                        <td><code>{{ test_result.sample.sample_code }}</code></td>
+                        <td>{{ test_result.sample.patient.name if test_result.sample.patient else '-' }}</td>
+                        <td>
+                            {% if test_result.sample.patient %}
+                            {{ test_result.sample.patient.id_card[:6] + '********' + test_result.sample.patient.id_card[-4:] if test_result.sample.patient.id_card|length > 10 else test_result.sample.patient.id_card }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if test_result.result == 'positive' %}
+                            <span class="result-positive">阳性</span>
+                            {% elif test_result.result == 'negative' %}
+                            <span class="result-negative">阴性</span>
+                            {% else %}
+                            <span class="result-inconclusive">待复核</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ test_result.test_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ test_result.laboratory or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('result.result_detail', sample_id=test_result.sample.id) }}" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
