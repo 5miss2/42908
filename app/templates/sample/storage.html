@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}批量入库 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-box-seam"></i> 批量入库</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="sample_codes" class="form-label">样本条码列表 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="sample_codes" name="sample_codes" rows="8" required placeholder="请输入样本条码，每行一个&#10;例如：&#10;NC20240101120000ABC123&#10;NC20240101120001DEF456"></textarea>
+                        <div class="form-text">每行一个样本条码，支持批量粘贴</div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="reset" class="btn btn-secondary me-2">
+                            <i class="bi bi-arrow-counterclockwise"></i> 重置
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> 确认入库
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light">
+                <p class="mb-0 text-muted"><small><i class="bi bi-info-circle"></i> 提示：只有已采样状态的样本才能进行入库操作</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

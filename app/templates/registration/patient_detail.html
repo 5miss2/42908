@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}人员详情 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person-badge"></i> 人员详情</h2>
+    <div>
+        <a href="{{ url_for('registration.patient_edit', patient_id=patient.id) }}" class="btn btn-primary me-2">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{{ url_for('registration.patient_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="120">姓名:</th>
+                        <td>{{ patient.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>身份证号:</th>
+                        <td>{{ patient.id_card }}</td>
+                    </tr>
+                    <tr>
+                        <th>联系电话:</th>
+                        <td>{{ patient.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>性别:</th>
+                        <td>{{ patient.gender or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>年龄:</th>
+                        <td>{{ patient.age or '-' }} 岁</td>
+                    </tr>
+                    <tr>
+                        <th>居住地址:</th>
+                        <td>{{ patient.address or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>登记时间:</th>
+                        <td>{{ patient.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <form action="{{ url_for('registration.generate_sample_for_patient', patient_id=patient.id) }}" method="POST">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-upc"></i> 生成样本条码
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-ticket-detailed"></i> 样本记录</h5>
+    </div>
+    <div class="card-body">
+        {% if samples %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>样本条码</th>
+                        <th>采样时间</th>
+                        <th>采样地点</th>
+                        <th>状态</th>
+                        <th>检测结果</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sample in samples %}
+                    <tr>
+                        <td><code>{{ sample.sample_code }}</code></td>
+                        <td>{{ sample.sampling_time.strftime('%Y-%m-%d %H:%M') if sample.sampling_time else '-' }}</td>
+                        <td>{{ sample.sampling_location or '-' }}</td>
+                        <td>
+                            {% if sample.status == 'registered' %}
+                            <span class="badge bg-secondary">已登记</span>
+                            {% elif sample.status == 'sampled' %}
+                            <span class="badge bg-primary">已采样</span>
+                            {% elif sample.status == 'stored' %}
+                            <span class="badge bg-warning">已入库</span>
+                            {% elif sample.status == 'tested' %}
+                            <span class="badge bg-success">已检测</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sample.test_result %}
+                                {% if sample.test_result.result == 'positive' %}
+                                <span class="result-positive">阳性</span>
+                                {% elif sample.test_result.result == 'negative' %}
+                                <span class="result-negative">阴性</span>
+                                {% else %}
+                                <span class="result-inconclusive">待复核</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('registration.sample_detail', sample_id=sample.id) }}" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted mb-0">暂无样本记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
