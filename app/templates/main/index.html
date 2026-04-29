@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-speedometer2"></i> 数据概览</h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stat bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">今日登记</h6>
+                        <h2 class="mb-0">{{ stats.today_patients }}</h2>
+                    </div>
+                    <i class="bi bi-person-plus display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">今日采样</h6>
+                        <h2 class="mb-0">{{ stats.today_samples }}</h2>
+                    </div>
+                    <i class="bi bi-eyedropper display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">今日结果</h6>
+                        <h2 class="mb-0">{{ stats.today_results }}</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">待检测</h6>
+                        <h2 class="mb-0">{{ stats.pending_samples }}</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> 快速操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('registration.register_patient') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-person-plus d-block display-4 mb-2"></i>
+                            人员登记
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('sampling.quick_sampling') }}" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-lightning-charge d-block display-4 mb-2"></i>
+                            快速采样
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('sample.scan_storage') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-upc-scan d-block display-4 mb-2"></i>
+                            扫描入库
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('result.result_input') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-pencil-square d-block display-4 mb-2"></i>
+                            结果录入
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 统计信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-people me-2"></i> 累计登记人数</span>
+                        <span class="badge bg-primary rounded-pill">{{ stats.total.patients }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-ticket-detailed me-2"></i> 累计样本数</span>
+                        <span class="badge bg-success rounded-pill">{{ stats.total.samples }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clipboard-check me-2"></i> 累计检测数</span>
+                        <span class="badge bg-info rounded-pill">{{ stats.total.results }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-check-circle me-2"></i> 阴性</span>
+                        <span class="badge bg-success rounded-pill">{{ stats.results.negative }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-exclamation-triangle me-2"></i> 阳性</span>
+                        <span class="badge bg-danger rounded-pill">{{ stats.results.positive }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-question-circle me-2"></i> 待复核</span>
+                        <span class="badge bg-warning rounded-pill">{{ stats.results.inconclusive }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

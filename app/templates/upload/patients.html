@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}人员批量导入 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-cloud-upload"></i> 人员批量导入</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">选择文件</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls,.csv" required>
+                        <div class="form-text">
+                            支持 Excel (.xlsx, .xls) 和 CSV 文件格式
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cloud-upload"></i> 导入
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light">
+                <h6 class="mb-2"><i class="bi bi-info-circle"></i> 文件格式说明</h6>
+                <p class="mb-1"><strong>必填字段：</strong></p>
+                <ul class="mb-2">
+                    <li><code>姓名</code> - 人员姓名</li>
+                    <li><code>身份证号</code> - 身份证号码</li>
+                </ul>
+                <p class="mb-1"><strong>可选字段：</strong></p>
+                <ul class="mb-0">
+                    <li><code>电话</code> - 联系电话</li>
+                    <li><code>性别</code> - 性别</li>
+                    <li><code>年龄</code> - 年龄</li>
+                    <li><code>地址</code> - 居住地址</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}日报表 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-day"></i> 日报表</h2>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="start_date" class="form-label">开始日期</label>
+                <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-4">
+                <label for="end_date" class="form-label">结束日期</label>
+                <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('report.daily_report') }}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> 重置
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if daily_stats %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>日期</th>
+                        <th>新增登记</th>
+                        <th>新增样本</th>
+                        <th>采样完成</th>
+                        <th>检测结果</th>
+                        <th>阳性数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in daily_stats %}
+                    <tr>
+                        <td><strong>{{ stat.date }}</strong></td>
+                        <td><span class="badge bg-primary">{{ stat.patients }}</span></td>
+                        <td><span class="badge bg-success">{{ stat.samples }}</span></td>
+                        <td><span class="badge bg-info">{{ stat.sampled }}</span></td>
+                        <td><span class="badge bg-secondary">{{ stat.results }}</span></td>
+                        <td>
+                            {% if stat.positive > 0 %}
+                            <span class="badge bg-danger">{{ stat.positive }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ stat.positive }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th>合计</th>
+                        <th>{{ daily_stats | sum(attribute='patients') }}</th>
+                        <th>{{ daily_stats | sum(attribute='samples') }}</th>
+                        <th>{{ daily_stats | sum(attribute='sampled') }}</th>
+                        <th>{{ daily_stats | sum(attribute='results') }}</th>
+                        <th>{{ daily_stats | sum(attribute='positive') }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted mb-0">暂无数据</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

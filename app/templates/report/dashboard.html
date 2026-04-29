@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}数据看板 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-graph-up"></i> 数据看板</h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stat bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">今日登记</h6>
+                        <h2 class="mb-0">{{ stats.today.patients }}</h2>
+                    </div>
+                    <i class="bi bi-person-plus display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">今日采样</h6>
+                        <h2 class="mb-0">{{ stats.today.samples }}</h2>
+                    </div>
+                    <i class="bi bi-eyedropper display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">今日结果</h6>
+                        <h2 class="mb-0">{{ stats.today.results }}</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">待检测</h6>
+                        <h2 class="mb-0">{{ stats.status.registered + stats.status.sampled + stats.status.stored }}</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> 总体统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-people me-2"></i> 累计登记人数</span>
+                        <span class="badge bg-primary rounded-pill">{{ stats.total.patients }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-ticket-detailed me-2"></i> 累计样本数</span>
+                        <span class="badge bg-success rounded-pill">{{ stats.total.samples }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clipboard-check me-2"></i> 累计检测数</span>
+                        <span class="badge bg-info rounded-pill">{{ stats.total.results }}</span>
+                    </div>
+                </div>
+                <hr>
+                <h6 class="mb-3">检测结果分布</h6>
+                <div class="row">
+                    <div class="col-4 text-center">
+                        <div class="display-4 result-negative">{{ stats.results.negative }}</div>
+                        <small class="text-muted">阴性</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="display-4 result-positive">{{ stats.results.positive }}</div>
+                        <small class="text-muted">阳性</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="display-4 result-inconclusive">{{ stats.results.inconclusive }}</div>
+                        <small class="text-muted">待复核</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> 近7天数据趋势</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>登记</th>
+                                <th>采样</th>
+                                <th>结果</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day in stats.last_7_days %}
+                            <tr>
+                                <td>{{ day.date }}</td>
+                                <td><span class="badge bg-primary">{{ day.patients }}</span></td>
+                                <td><span class="badge bg-success">{{ day.samples }}</span></td>
+                                <td><span class="badge bg-info">{{ day.results }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-ticket-detailed"></i> 样本状态分布</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 status-registered">{{ stats.status.registered }}</div>
+                            <small class="text-muted">已登记</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 status-sampled">{{ stats.status.sampled }}</div>
+                            <small class="text-muted">已采样</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 status-stored">{{ stats.status.stored }}</div>
+                            <small class="text-muted">已入库</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 status-tested">{{ stats.status.tested }}</div>
+                            <small class="text-muted">已检测</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

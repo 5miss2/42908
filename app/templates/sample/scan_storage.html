@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}扫描入库 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5><i class="bi bi-upc-scan"></i> 扫描入库</h5>
+            </div>
+            <div class="card-body">
+                <form id="scanForm">
+                    <div class="mb-3">
+                        <label for="sample_code" class="form-label">扫描样本条码</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-lg" id="sample_code" name="sample_code" autofocus placeholder="请扫描或输入样本条码">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> 入库
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <div id="resultAlert" class="alert d-none" role="alert"></div>
+                
+                <div id="sampleInfo" class="card bg-light d-none">
+                    <div class="card-body">
+                        <h6 class="card-title">样本信息</h6>
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <th width="100">条码:</th>
+                                <td id="infoCode">-</td>
+                            </tr>
+                            <tr>
+                                <th>姓名:</th>
+                                <td id="infoName">-</td>
+                            </tr>
+                            <tr>
+                                <th>采样时间:</th>
+                                <td id="infoTime">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6>入库记录</h6>
+                    <div id="historyList" class="list-group">
+                        <p class="text-center text-muted">暂无入库记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('scanForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const sampleCode = document.getElementById('sample_code').value.trim();
+    
+    if (!sampleCode) {
+        showResult('请输入样本条码', false);
+        return;
+    }
+    
+    fetch('{{ url_for("sample.scan_storage") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'sample_code=' + encodeURIComponent(sampleCode)
+    })
+    .then(response => response.json())
+    .then(data => {
+        showResult(data.message, data.success);
+        
+        if (data.success && data.sample_info) {
+            document.getElementById('sampleInfo').classList.remove('d-none');
+            document.getElementById('infoCode').textContent = data.sample_info.code;
+            document.getElementById('infoName').textContent = data.sample_info.patient_name;
+            document.getElementById('infoTime').textContent = data.sample_info.sampling_time;
+            
+            addToHistory(data.sample_info);
+        }
+        
+        document.getElementById('sample_code').value = '';
+        document.getElementById('sample_code').focus();
+    })
+    .catch(error => {
+        showResult('请求失败，请重试', false);
+    });
+});
+
+function showResult(message, success) {
+    const alert = document.getElementById('resultAlert');
+    alert.textContent = message;
+    alert.classList.remove('d-none', 'alert-success', 'alert-danger');
+    alert.classList.add(success ? 'alert-success' : 'alert-danger');
+    
+    setTimeout(() => {
+        alert.classList.add('d-none');
+    }, 3000);
+}
+
+function addToHistory(sampleInfo) {
+    const historyList = document.getElementById('historyList');
+    const defaultText = historyList.querySelector('.text-center.text-muted');
+    if (defaultText) {
+        defaultText.remove();
+    }
+    
+    const item = document.createElement('div');
+    item.className = 'list-group-item list-group-item-success';
+    item.innerHTML = `
+        <div class="d-flex justify-content-between">
+            <div>
+                <strong><code>${sampleInfo.code}</code></strong>
+                <span class="text-muted ms-2">${sampleInfo.patient_name}</span>
+            </div>
+            <small class="text-muted">${new Date().toLocaleTimeString()}</small>
+        </div>
+    `;
+    
+    historyList.insertBefore(item, historyList.firstChild);
+    
+    while (historyList.children.length > 10) {
+        historyList.removeChild(historyList.lastChild);
+    }
+}
+</script>
+{% endblock %}

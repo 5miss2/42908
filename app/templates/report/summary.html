@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}汇总报表 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-file-earmark-bar-graph"></i> 汇总报表</h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stat bg-primary text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">{{ summary.total_patients }}</div>
+                <h6 class="card-title mb-0">累计登记人数</h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-success text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">{{ summary.total_samples }}</div>
+                <h6 class="card-title mb-0">累计样本数</h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-info text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">{{ summary.total_results }}</div>
+                <h6 class="card-title mb-0">累计检测数</h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat bg-warning text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">{{ summary.positive_rate }}%</div>
+                <h6 class="card-title mb-0">阳性率</h6>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> 检测结果统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 result-negative">{{ summary.negative_count }}</div>
+                            <small class="text-muted">阴 性</small>
+                            <div class="mt-2">
+                                <strong>
+                                    {% if summary.total_results > 0 %}
+                                    {{ (summary.negative_count / summary.total_results * 100) | round(2) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 result-positive">{{ summary.positive_count }}</div>
+                            <small class="text-muted">阳 性</small>
+                            <div class="mt-2">
+                                <strong>
+                                    {% if summary.total_results > 0 %}
+                                    {{ (summary.positive_count / summary.total_results * 100) | round(2) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <div class="display-4 result-inconclusive">{{ summary.inconclusive_count }}</div>
+                            <small class="text-muted">待复核</small>
+                            <div class="mt-2">
+                                <strong>
+                                    {% if summary.total_results > 0 %}
+                                    {{ (summary.inconclusive_count / summary.total_results * 100) | round(2) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-ticket-detailed"></i> 样本状态统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-circle me-2 status-registered"></i>
+                            <span>已登记</span>
+                        </div>
+                        <div class="text-end">
+                            <strong>{{ summary.status_counts.registered }}</strong>
+                            <span class="text-muted ms-2">
+                                {% if summary.total_samples > 0 %}
+                                ({{ (summary.status_counts.registered / summary.total_samples * 100) | round(2) }}%)
+                                {% else %}
+                                (0%)
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-circle me-2 status-sampled"></i>
+                            <span>已采样</span>
+                        </div>
+                        <div class="text-end">
+                            <strong>{{ summary.status_counts.sampled }}</strong>
+                            <span class="text-muted ms-2">
+                                {% if summary.total_samples > 0 %}
+                                ({{ (summary.status_counts.sampled / summary.total_samples * 100) | round(2) }}%)
+                                {% else %}
+                                (0%)
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-circle me-2 status-stored"></i>
+                            <span>已入库</span>
+                        </div>
+                        <div class="text-end">
+                            <strong>{{ summary.status_counts.stored }}</strong>
+                            <span class="text-muted ms-2">
+                                {% if summary.total_samples > 0 %}
+                                ({{ (summary.status_counts.stored / summary.total_samples * 100) | round(2) }}%)
+                                {% else %}
+                                (0%)
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-circle-fill me-2 status-tested"></i>
+                            <span>已检测</span>
+                        </div>
+                        <div class="text-end">
+                            <strong>{{ summary.status_counts.tested }}</strong>
+                            <span class="text-muted ms-2">
+                                {% if summary.total_samples > 0 %}
+                                ({{ (summary.status_counts.tested / summary.total_samples * 100) | round(2) }}%)
+                                {% else %}
+                                (0%)
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> 待处理事项</h5>
+    </div>
+    <div class="card-body">
+        {% if summary.pending_samples > 0 %}
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> 
+            当前有 <strong>{{ summary.pending_samples }}</strong> 个样本待检测，请及时处理。
+        </div>
+        {% else %}
+        <div class="alert alert-success" role="alert">
+            <i class="bi bi-check-circle"></i> 所有样本均已完成检测，无待处理事项。
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}核酸检测登记系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            padding: 12px 20px;
+            border-radius: 0;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .card-stat {
+            transition: transform 0.2s;
+        }
+        .card-stat:hover {
+            transform: translateY(-5px);
+        }
+        .status-registered { color: #6c757d; }
+        .status-sampled { color: #0d6efd; }
+        .status-stored { color: #ffc107; }
+        .status-tested { color: #198754; }
+        .result-positive { color: #dc3545; font-weight: bold; }
+        .result-negative { color: #198754; font-weight: bold; }
+        .result-inconclusive { color: #ffc107; font-weight: bold; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            {% if current_user.is_authenticated %}
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <div class="sidebar-sticky pt-3">
+                    <h5 class="text-center mb-4">
+                        <i class="bi bi-virus"></i> 核酸检测系统
+                    </h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">
+                                <i class="bi bi-house-door"></i> 首页
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'registration' in request.endpoint %}active{% endif %}" href="#registrationMenu" data-bs-toggle="collapse" aria-expanded="false">
+                                <i class="bi bi-person-plus"></i> 人员登记
+                                <i class="bi bi-chevron-down float-end"></i>
+                            </a>
+                            <ul class="nav flex-column collapse" id="registrationMenu">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('registration.register_patient') }}">
+                                        <i class="bi bi-person-plus"></i> 新增登记
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('registration.patient_list') }}">
+                                        <i class="bi bi-people"></i> 人员列表
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('registration.sample_list') }}">
+                                        <i class="bi bi-ticket-detailed"></i> 样本列表
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'sampling' in request.endpoint %}active{% endif %}" href="#samplingMenu" data-bs-toggle="collapse" aria-expanded="false">
+                                <i class="bi bi-eyedropper"></i> 采样绑定
+                                <i class="bi bi-chevron-down float-end"></i>
+                            </a>
+                            <ul class="nav flex-column collapse" id="samplingMenu">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('sampling.sampling_bind') }}">
+                                        <i class="bi bi-link-45deg"></i> 采样绑定
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('sampling.quick_sampling') }}">
+                                        <i class="bi bi-lightning-charge"></i> 快速采样
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('sampling.sampling_history') }}">
+                                        <i class="bi bi-clock-history"></i> 采样历史
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'sample' in request.endpoint %}active{% endif %}" href="#sampleMenu" data-bs-toggle="collapse" aria-expanded="false">
+                                <i class="bi bi-box-seam"></i> 样本入库
+                                <i class="bi bi-chevron-down float-end"></i>
+                            </a>
+                            <ul class="nav flex-column collapse" id="sampleMenu">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('sample.sample_storage') }}">
+                                        <i class="bi bi-box-seam"></i> 批量入库
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('sample.scan_storage') }}">
+                                        <i class="bi bi-upc-scan"></i> 扫描入库
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('sample.storage_history') }}">
+                                        <i class="bi bi-clock-history"></i> 入库历史
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'result' in request.endpoint %}active{% endif %}" href="#resultMenu" data-bs-toggle="collapse" aria-expanded="false">
+                                <i class="bi bi-clipboard-check"></i> 结果管理
+                                <i class="bi bi-chevron-down float-end"></i>
+                            </a>
+                            <ul class="nav flex-column collapse" id="resultMenu">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('result.result_input') }}">
+                                        <i class="bi bi-pencil-square"></i> 结果录入
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('result.batch_result_input') }}">
+                                        <i class="bi bi-list-check"></i> 批量录入
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('result.result_query') }}">
+                                        <i class="bi bi-search"></i> 结果查询
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'upload' in request.endpoint %}active{% endif %}" href="#uploadMenu" data-bs-toggle="collapse" aria-expanded="false">
+                                <i class="bi bi-cloud-upload"></i> 批量上传
+                                <i class="bi bi-chevron-down float-end"></i>
+                            </a>
+                            <ul class="nav flex-column collapse" id="uploadMenu">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('upload.upload_patients') }}">
+                                        <i class="bi bi-people"></i> 人员导入
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('upload.upload_results') }}">
+                                        <i class="bi bi-clipboard-data"></i> 结果导入
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'report' in request.endpoint %}active{% endif %}" href="#reportMenu" data-bs-toggle="collapse" aria-expanded="false">
+                                <i class="bi bi-bar-chart"></i> 统计报表
+                                <i class="bi bi-chevron-down float-end"></i>
+                            </a>
+                            <ul class="nav flex-column collapse" id="reportMenu">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('report.dashboard') }}">
+                                        <i class="bi bi-graph-up"></i> 数据看板
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('report.daily_report') }}">
+                                        <i class="bi bi-calendar-day"></i> 日报表
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ url_for('report.summary_report') }}">
+                                        <i class="bi bi-file-earmark-bar-graph"></i> 汇总报表
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        {% if current_user.has_role('admin') %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'auth' in request.endpoint and request.endpoint != 'auth.login' and request.endpoint != 'auth.logout' %}active{% endif %}" href="{{ url_for('auth.user_list') }}">
+                                <i class="bi bi-people-fill"></i> 用户管理
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </nav>
+            {% endif %}
+            
+            <main class="{% if current_user.is_authenticated %}col-md-10 ms-sm-auto{% else %}col-12{% endif %} main-content">
+                {% if current_user.is_authenticated %}
+                <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 rounded">
+                    <div class="container-fluid">
+                        <span class="navbar-text">
+                            欢迎, <strong>{{ current_user.name or current_user.username }}</strong>
+                            <span class="badge bg-secondary">{{ current_user.role.name if current_user.role else '未知角色' }}</span>
+                        </span>
+                        <div class="d-flex">
+                            <a href="{{ url_for('auth.user_edit', user_id=current_user.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+                                <i class="bi bi-person-gear"></i> 个人设置
+                            </a>
+                            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-box-arrow-right"></i> 退出
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+                {% endif %}
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

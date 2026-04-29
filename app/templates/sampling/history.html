@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}采样历史 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clock-history"></i> 采样历史</h2>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" class="form-control" name="search" placeholder="搜索样本条码、姓名、身份证号" value="{{ search }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 搜索
+                </button>
+                <a href="{{ url_for('sampling.sampling_history') }}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> 清除
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>样本条码</th>
+                        <th>人员姓名</th>
+                        <th>身份证号</th>
+                        <th>采样时间</th>
+                        <th>采样地点</th>
+                        <th>状态</th>
+                        <th>检测结果</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sample in samples %}
+                    <tr>
+                        <td><code>{{ sample.sample_code }}</code></td>
+                        <td>{{ sample.patient.name if sample.patient else '-' }}</td>
+                        <td>
+                            {% if sample.patient %}
+                            {{ sample.patient.id_card[:6] + '********' + sample.patient.id_card[-4:] if sample.patient.id_card|length > 10 else sample.patient.id_card }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>{{ sample.sampling_time.strftime('%Y-%m-%d %H:%M') if sample.sampling_time else '-' }}</td>
+                        <td>{{ sample.sampling_location or '-' }}</td>
+                        <td>
+                            {% if sample.status == 'sampled' %}
+                            <span class="badge bg-primary">已采样</span>
+                            {% elif sample.status == 'stored' %}
+                            <span class="badge bg-warning">已入库</span>
+                            {% elif sample.status == 'tested' %}
+                            <span class="badge bg-success">已检测</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sample.test_result %}
+                                {% if sample.test_result.result == 'positive' %}
+                                <span class="result-positive">阳性</span>
+                                {% elif sample.test_result.result == 'negative' %}
+                                <span class="result-negative">阴性</span>
+                                {% else %}
+                                <span class="result-inconclusive">待复核</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('registration.sample_detail', sample_id=sample.id) }}" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">暂无采样记录</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('sampling.sampling_history', page=pagination.prev_num, search=search) }}">上一页</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page in pagination.iter_pages() %}
+                {% if page %}
+                {% if page != pagination.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('sampling.sampling_history', page=page, search=search) }}">{{ page }}</a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page }}</span>
+                </li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('sampling.sampling_history', page=pagination.next_num, search=search) }}">下一页</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
