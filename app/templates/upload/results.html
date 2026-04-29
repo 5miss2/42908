@@ -4,41 +4,230 @@
 
 {% block content %}
 <div class="row">
-    <div class="col-lg-8 offset-lg-2">
+    <div class="col-lg-10 offset-lg-1">
+        {% if not show_preview %}
         <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h5><i class="bi bi-cloud-upload"></i> 结果批量导入</h5>
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-cloud-upload"></i> 结果批量导入</h5>
+                <a href="{{ url_for('upload.download_result_template') }}" class="btn btn-light btn-sm">
+                    <i class="bi bi-file-earmark-excel"></i> 下载模板
+                </a>
             </div>
             <div class="card-body">
                 <form method="POST" enctype="multipart/form-data">
                     <div class="mb-3">
                         <label for="file" class="form-label">选择文件</label>
-                        <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls,.csv" required>
+                        <input type="file" class="form-control form-control-lg" id="file" name="file" 
+                               accept=".xlsx,.xls,.csv" required>
                         <div class="form-text">
                             支持 Excel (.xlsx, .xls) 和 CSV 文件格式
                         </div>
                     </div>
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="bi bi-cloud-upload"></i> 导入
+                            <i class="bi bi-eye"></i> 预览数据
                         </button>
                     </div>
                 </form>
             </div>
             <div class="card-footer bg-light">
                 <h6 class="mb-2"><i class="bi bi-info-circle"></i> 文件格式说明</h6>
-                <p class="mb-1"><strong>必填字段：</strong></p>
-                <ul class="mb-2">
-                    <li><code>样本条码</code> - 样本条码编号</li>
-                    <li><code>检测结果</code> - 检测结果 (positive/negative/inconclusive 或 阳性/阴性/待复核)</li>
-                </ul>
-                <p class="mb-1"><strong>可选字段：</strong></p>
-                <ul class="mb-0">
-                    <li><code>实验室</code> - 检测实验室名称</li>
-                    <li><code>备注</code> - 备注信息</li>
-                </ul>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>必填字段：</strong></p>
+                        <ul class="mb-2">
+                            <li><code>样本条码</code> - 样本条码编号</li>
+                            <li><code>检测结果</code> - 检测结果</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>可选字段：</strong></p>
+                        <ul class="mb-0">
+                            <li><code>实验室</code> - 检测实验室名称</li>
+                            <li><code>备注</code> - 备注信息</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr>
+                <div class="alert alert-info mb-0">
+                    <h6 class="mb-1"><i class="bi bi-lightbulb"></i> 检测结果支持以下格式：</h6>
+                    <p class="mb-0">
+                        <span class="badge bg-success me-2">阴性</span> 或 <span class="badge bg-success me-2">negative</span>
+                        <span class="badge bg-danger ms-2 me-2">阳性</span> 或 <span class="badge bg-danger me-2">positive</span>
+                        <span class="badge bg-warning ms-2">待复核</span> 或 <span class="badge bg-warning">inconclusive</span>
+                    </p>
+                </div>
             </div>
         </div>
+        
+        {% else %}
+        
+        <div class="card shadow mb-4">
+            <div class="card-header 
+                {% if total_errors > 0 %}bg-danger text-white
+                {% elif total_warnings > 0 %}bg-warning text-dark
+                {% else %}bg-success text-white{% endif %}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clipboard-check"></i> 数据预览
+                        <span class="badge bg-light text-dark ms-2">共 {{ total_rows }} 条记录</span>
+                    </h5>
+                    <div>
+                        {% if total_errors > 0 %}
+                        <span class="badge bg-light text-danger me-2">
+                            <i class="bi bi-x-circle"></i> {{ total_errors }} 个错误
+                        </span>
+                        {% endif %}
+                        {% if total_warnings > 0 %}
+                        <span class="badge bg-light text-warning me-2">
+                            <i class="bi bi-exclamation-triangle"></i> {{ total_warnings }} 个警告
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            {% if validation_errors %}
+            <div class="card-body border-bottom">
+                <h6 class="mb-2"><i class="bi bi-exclamation-circle"></i> 验证问题</h6>
+                <div class="accordion" id="errorAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="errorHeading">
+                            <button class="accordion-button collapsed" type="button" 
+                                    data-bs-toggle="collapse" data-bs-target="#errorCollapse">
+                                查看 {{ validation_errors|length }} 个问题详情
+                            </button>
+                        </h2>
+                        <div id="errorCollapse" class="accordion-collapse collapse" 
+                             data-bs-parent="#errorAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group">
+                                    {% for error in validation_errors %}
+                                    <li class="list-group-item 
+                                        {% if error.type == 'error' %}list-group-item-danger
+                                        {% else %}list-group-item-warning{% endif %}">
+                                        <strong>行 {{ error.row }}:</strong>
+                                        {{ "; ".join(error.messages) }}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card-body">
+                <h6 class="mb-3">
+                    <i class="bi bi-table"></i> 数据预览
+                    {% if total_rows > preview_data|length %}
+                    <small class="text-muted ms-2">(仅显示前 {{ preview_data|length }} 条)</small>
+                    {% endif %}
+                </h6>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th width="60">行号</th>
+                                <th>状态</th>
+                                <th>样本条码</th>
+                                <th>样本状态</th>
+                                <th>检测结果</th>
+                                <th>实验室</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in preview_data %}
+                            <tr class="{% if item.has_error %}table-danger{% elif item.has_warning %}table-warning{% endif %}">
+                                <td>{{ item.row }}</td>
+                                <td>
+                                    {% if item.has_error %}
+                                    <span class="text-danger" title="错误"><i class="bi bi-x-circle"></i></span>
+                                    {% elif item.has_warning %}
+                                    <span class="text-warning" title="警告"><i class="bi bi-exclamation-triangle"></i></span>
+                                    {% else %}
+                                    <span class="text-success" title="正常"><i class="bi bi-check-circle"></i></span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.data.sample_code %}
+                                    <code>{{ item.data.sample_code }}</code>
+                                    {% else %}
+                                    <span class="text-danger">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.sample_exists %}
+                                        {% if item.sample_status == 'registered' %}
+                                        <span class="badge bg-secondary">已登记</span>
+                                        {% elif item.sample_status == 'sampled' %}
+                                        <span class="badge bg-primary">已采样</span>
+                                        {% elif item.sample_status == 'stored' %}
+                                        <span class="badge bg-warning">已入库</span>
+                                        {% elif item.sample_status == 'tested' %}
+                                        <span class="badge bg-danger">已检测</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ item.sample_status }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                    <span class="text-danger">不存在</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.data.result %}
+                                        {% if item.data.result == 'negative' %}
+                                        <span class="result-negative">阴性</span>
+                                        {% elif item.data.result == 'positive' %}
+                                        <span class="result-positive">阳性</span>
+                                        {% else %}
+                                        <span class="result-inconclusive">待复核</span>
+                                        {% endif %}
+                                    {% else %}
+                                    <span class="text-danger">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.data.laboratory or '-' }}</td>
+                                <td>{{ item.data.remark or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        {% if total_errors == 0 %}
+                        <span class="text-success">
+                            <i class="bi bi-check-circle"></i> 数据验证通过，可以导入
+                        </span>
+                        {% else %}
+                        <span class="text-danger">
+                            <i class="bi bi-x-circle"></i> 存在错误，请修正后重新上传
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="{{ url_for('upload.cancel_result_upload') }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                        {% if total_errors == 0 %}
+                        <form method="POST" class="d-inline">
+                            <input type="hidden" name="action" value="confirm">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> 确认导入
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% endif %}
     </div>
 </div>
 {% endblock %}
