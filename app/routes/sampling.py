@@ -6,6 +6,14 @@ from datetime import datetime
 
 sampling = Blueprint('sampling', __name__)
 
+def safe_int(value, default=None):
+    if value is None or value == '':
+        return default
+    try:
+        return int(float(value))
+    except (ValueError, TypeError):
+        return default
+
 @sampling.route('/sampling', methods=['GET', 'POST'])
 @login_required
 def sampling_bind():
@@ -67,7 +75,7 @@ def quick_sampling():
             patient.name = name
             patient.phone = phone
             patient.gender = gender
-            patient.age = int(age) if age else None
+            patient.age = safe_int(age)
             patient.address = address
         else:
             patient = Patient(
@@ -75,7 +83,7 @@ def quick_sampling():
                 id_card=id_card,
                 phone=phone,
                 gender=gender,
-                age=int(age) if age else None,
+                age=safe_int(age),
                 address=address
             )
             db.session.add(patient)

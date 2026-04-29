@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
+from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_required, current_user
 from app import db
 from app.models import Sample, Patient, TestResult
@@ -115,6 +115,19 @@ def result_detail(sample_id):
     
     return render_template('result/detail.html', sample=sample, test_result=test_result)
 
+def safe_parse_date(date_str):
+    if not date_str:
+        return None
+    try:
+        return datetime.strptime(date_str, '%Y-%m-%d')
+    except (ValueError, TypeError):
+        return None
+
+def mask_id_card(id_card):
+    if not id_card or len(id_card) < 8:
+        return id_card
+    return id_card[:4] + '*' * (len(id_card) - 8) + id_card[-4:]
+
 @result.route('/result/query', methods=['GET', 'POST'])
 @login_required
 def result_query():
@@ -144,11 +157,12 @@ def result_query():
             elif search_type == 'id_card':
                 query = query.filter(Patient.id_card.contains(search_value))
         
-        if start_date:
-            start_datetime = datetime.strptime(start_date, '%Y-%m-%d')
+        start_datetime = safe_parse_date(start_date)
+        end_datetime = safe_parse_date(end_date)
+        
+        if start_datetime:
             query = query.filter(TestResult.test_time >= start_datetime)
-        if end_date:
-            end_datetime = datetime.strptime(end_date, '%Y-%m-%d')
+        if end_datetime:
             query = query.filter(TestResult.test_time <= end_datetime)
         
         results = query.order_by(TestResult.test_time.desc()).all()

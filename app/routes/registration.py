@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
+from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_required, current_user
 from app import db
 from app.models import Patient, Sample
@@ -9,9 +9,17 @@ import string
 registration = Blueprint('registration', __name__)
 
 def generate_sample_code():
-    timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+    timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
     random_str = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
     return f'NC{timestamp}{random_str}'
+
+def safe_int(value, default=None):
+    if value is None or value == '':
+        return default
+    try:
+        return int(float(value))
+    except (ValueError, TypeError):
+        return default
 
 @registration.route('/registration', methods=['GET', 'POST'])
 @login_required
@@ -36,7 +44,7 @@ def register_patient():
             patient.name = name
             patient.phone = phone
             patient.gender = gender
-            patient.age = int(age) if age else None
+            patient.age = safe_int(age)
             patient.address = address
             flash('人员信息已更新', 'success')
         else:
@@ -45,7 +53,7 @@ def register_patient():
                 id_card=id_card,
                 phone=phone,
                 gender=gender,
-                age=int(age) if age else None,
+                age=safe_int(age),
                 address=address
             )
             db.session.add(patient)
@@ -108,7 +116,7 @@ def patient_edit(patient_id):
         patient.phone = request.form.get('phone')
         patient.gender = request.form.get('gender')
         age = request.form.get('age')
-        patient.age = int(age) if age else None
+        patient.age = safe_int(age)
         patient.address = request.form.get('address')
         
         db.session.commit()

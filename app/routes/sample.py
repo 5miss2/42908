@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash
+from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
 from flask_login import login_required, current_user
 from app import db
 from app.models import Sample, Patient
@@ -55,20 +55,20 @@ def scan_storage():
         sample_code = request.form.get('sample_code')
         
         if not sample_code:
-            return {'success': False, 'message': '请输入样本条码'}
+            return jsonify({'success': False, 'message': '请输入样本条码'})
         
         sample_obj = Sample.query.filter_by(sample_code=sample_code).first()
         
         if not sample_obj:
-            return {'success': False, 'message': '样本不存在'}
+            return jsonify({'success': False, 'message': '样本不存在'})
         
         if sample_obj.status != Sample.STATUS_SAMPLED:
-            return {'success': False, 'message': f'样本状态为{sample_obj.status}，无法入库'}
+            return jsonify({'success': False, 'message': f'样本状态为{sample_obj.status}，无法入库'})
         
         sample_obj.status = Sample.STATUS_STORED
         db.session.commit()
         
-        return {
+        return jsonify({
             'success': True, 
             'message': f'样本 {sample_code} 入库成功',
             'sample_info': {
@@ -76,7 +76,7 @@ def scan_storage():
                 'patient_name': sample_obj.patient.name if sample_obj.patient else '未知',
                 'sampling_time': sample_obj.sampling_time.strftime('%Y-%m-%d %H:%M:%S') if sample_obj.sampling_time else '-'
             }
-        }
+        })
     
     return render_template('sample/scan_storage.html')
 

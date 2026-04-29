@@ -38,12 +38,30 @@ def index():
         Sample.status != Sample.STATUS_TESTED
     ).count()
     
+    total_patients = Patient.query.count()
+    total_samples = Sample.query.count()
+    total_results = TestResult.query.count()
+    
+    negative_count = TestResult.query.filter_by(result=TestResult.RESULT_NEGATIVE).count()
+    positive_count = TestResult.query.filter_by(result=TestResult.RESULT_POSITIVE).count()
+    inconclusive_count = TestResult.query.filter_by(result=TestResult.RESULT_INCONCLUSIVE).count()
+    
     stats = {
         'today_patients': today_patients,
         'today_samples': today_samples,
         'today_results': today_results,
         'positive_results': positive_results,
-        'pending_samples': pending_samples
+        'pending_samples': pending_samples,
+        'total': {
+            'patients': total_patients,
+            'samples': total_samples,
+            'results': total_results
+        },
+        'results': {
+            'negative': negative_count,
+            'positive': positive_count,
+            'inconclusive': inconclusive_count
+        }
     }
     
     return render_template('main/index.html', stats=stats)

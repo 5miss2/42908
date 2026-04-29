@@ -3,9 +3,17 @@ from flask_login import login_required
 from app.models import Patient, Sample, TestResult
 from app import db
 from datetime import datetime, timedelta
-from sqlalchemy import func, case
+from sqlalchemy import func
 
 report = Blueprint('report', __name__)
+
+def safe_parse_date(date_str, default=None):
+    if not date_str:
+        return default
+    try:
+        return datetime.strptime(date_str, '%Y-%m-%d')
+    except (ValueError, TypeError):
+        return default
 
 @report.route('/report/dashboard')
 @login_required
@@ -114,8 +122,8 @@ def daily_report():
     if not end_date:
         end_date = today.strftime('%Y-%m-%d')
     
-    start_datetime = datetime.strptime(start_date, '%Y-%m-%d')
-    end_datetime = datetime.strptime(end_date, '%Y-%m-%d') + timedelta(days=1)
+    start_datetime = safe_parse_date(start_date, datetime.combine(today - timedelta(days=7), datetime.min.time()))
+    end_datetime = safe_parse_date(end_date, datetime.combine(today, datetime.max.time())) + timedelta(days=1)
     
     daily_stats = []
     current_date = start_datetime.date()
