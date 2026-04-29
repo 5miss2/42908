@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}批量录入 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-list-check"></i> 批量录入检测结果</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="results_data" class="form-label">检测结果数据 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="results_data" name="results_data" rows="10" required placeholder="格式：样本条码,检测结果,实验室,备注&#10;检测结果可选值：negative(阴性), positive(阳性), inconclusive(待复核)&#10;&#10;示例：&#10;NC20240101120000ABC123,negative,实验室A,&#10;NC20240101120001DEF456,positive,实验室B,需复核"></textarea>
+                        <div class="form-text">
+                            每行一条记录，字段之间用逗号分隔。<br>
+                            必填字段：样本条码、检测结果。可选字段：实验室、备注。
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="reset" class="btn btn-secondary me-2">
+                            <i class="bi bi-arrow-counterclockwise"></i> 重置
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> 确认录入
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

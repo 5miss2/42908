@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}样本详情 - 核酸检测登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-ticket-detailed"></i> 样本详情</h2>
+    <div>
+        <a href="{{ url_for('registration.sample_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">样本信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="bg-light p-4 rounded">
+                        <h3 class="mb-0"><code>{{ sample.sample_code }}</code></h3>
+                    </div>
+                </div>
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="120">状态:</th>
+                        <td>
+                            {% if sample.status == 'registered' %}
+                            <span class="badge bg-secondary">已登记</span>
+                            {% elif sample.status == 'sampled' %}
+                            <span class="badge bg-primary">已采样</span>
+                            {% elif sample.status == 'stored' %}
+                            <span class="badge bg-warning">已入库</span>
+                            {% elif sample.status == 'tested' %}
+                            <span class="badge bg-success">已检测</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>登记时间:</th>
+                        <td>{{ sample.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    <tr>
+                        <th>采样时间:</th>
+                        <td>{{ sample.sampling_time.strftime('%Y-%m-%d %H:%M:%S') if sample.sampling_time else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>采样地点:</th>
+                        <td>{{ sample.sampling_location or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">关联人员</h5>
+            </div>
+            <div class="card-body">
+                {% if sample.patient %}
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="120">姓名:</th>
+                        <td>{{ sample.patient.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>身份证号:</th>
+                        <td>{{ sample.patient.id_card }}</td>
+                    </tr>
+                    <tr>
+                        <th>联系电话:</th>
+                        <td>{{ sample.patient.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>性别:</th>
+                        <td>{{ sample.patient.gender or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>年龄:</th>
+                        <td>{{ sample.patient.age or '-' }} 岁</td>
+                    </tr>
+                </table>
+                <a href="{{ url_for('registration.patient_detail', patient_id=sample.patient.id) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-person-badge"></i> 查看人员详情
+                </a>
+                {% else %}
+                <p class="text-center text-muted mb-0">尚未绑定人员信息</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if sample.test_result %}
+<div class="card shadow">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> 检测结果</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr>
+                <th width="120">检测结果:</th>
+                <td>
+                    {% if sample.test_result.result == 'positive' %}
+                    <span class="result-positive fs-5">阳 性</span>
+                    {% elif sample.test_result.result == 'negative' %}
+                    <span class="result-negative fs-5">阴 性</span>
+                    {% else %}
+                    <span class="result-inconclusive fs-5">待复核</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>检测时间:</th>
+                <td>{{ sample.test_result.test_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            </tr>
+            <tr>
+                <th>检测实验室:</th>
+                <td>{{ sample.test_result.laboratory or '-' }}</td>
+            </tr>
+            <tr>
+                <th>备注:</th>
+                <td>{{ sample.test_result.remark or '-' }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
